@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoVida — ¡Aprende a Reciclar Jugando!</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app-container">
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+  <header class="topbar">
+    <div class="logo" onclick="showScreen('screen-landing')">
+      <img src="img/logo.png" alt="EcoVida Logo" />
+    </div>
+
+    <button class="nav-pill" onclick="showScreen('screen-landing')">
+      <span>🏠</span> INICIO
+    </button>
+
+    <div class="hud-group" id="game-hud" style="display: none;">
+      <div class="hearts" id="hud-hearts">❤️❤️❤️</div>
+      <div class="score-badge">🪙 <span id="hud-score">0</span> PTS</div>
+      <div class="timer-badge" id="timer-box">⏱️ <span id="hud-timer">35</span>s</div>
+    </div>
+
+    <div class="score-badge" id="landing-score-badge">
+      🪙 <span id="total-best-score">0</span> PTS
+    </div>
+  </header>
+
+  <!-- ==================== PÁGINA 1: LANDING PAGE ==================== -->
+  <section id="screen-landing" class="screen active">
+    <div class="landing-hero">
+      <div class="hero-text">
+        <h1>¡Aprende a Reciclar Jugando!</h1>
+        <div class="hero-box">
+          <p>
+            "Conviértete en un héroe del planeta". Clasifica los residuos sólidos en sus contenedores correspondientes (Blanco, Verde y Negro) y gana puntos mientras cuidas tu comunidad.
+          </p>
+          <button class="btn-primary" onclick="startGame()">
+            ▶ ¡Empezar a jugar!
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-character">
+        <img src="img/personaje-inicio.png" alt="Personaje comunitario EcoVida" />
+      </div>
+    </div>
+
+    <div class="landing-cards">
+      <div class="menu-card" onclick="showScreen('screen-containers')">
+        <h3>CONOCE LOS CONTENEDORES</h3>
+        <div class="menu-card-inner">
+          <img src="img/tres-canecas.png" alt="Contenedores Blanco, Verde y Negro" />
+        </div>
+      </div>
+
+      <div class="menu-card" onclick="showScreen('screen-howto')">
+        <h3>¿CÓMO JUGAR?</h3>
+        <div class="menu-card-inner">
+          <img src="img/control-juego.png" alt="Cómo jugar" />
+        </div>
+      </div>
+
+      <div class="menu-card" onclick="showScreen('screen-facts')">
+        <h3>FACTOS DEL RECICLAJE</h3>
+        <div class="menu-card-inner">
+          <img src="img/interrogacion.png" alt="Factos del reciclaje" />
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      🌱 EcoVida — Plataforma Educativa de Clasificación de Residuos (Resolución Código de Colores Colombia)
+    </footer>
+  </section>
+
+  <!-- ==================== PÁGINA 2: MINIJUEGO ==================== -->
+  <section id="screen-game" class="screen">
+    <div class="game-arena">
+      <div class="game-stage">
+        <!-- Vecina y retroalimentación comunitaria -->
+        <div class="neighbor-box">
+          <div class="speech-bubble" id="neighbor-msg">
+            ¡Arrastra o haz clic en el residuo y llévalo a su caneca!
+          </div>
+          <img id="neighbor-img" src="img/vecina.png" alt="Vecina de la comunidad" />
+        </div>
+
+        <!-- Zona de cinta transportadora y 3 contenedores ilustrados -->
+        <div class="play-zone">
+          <div class="conveyor-wrapper">
+            <div class="active-item-card" id="draggable-waste" draggable="true" onclick="toggleSelectWaste()">
+              <div class="item-visual-box" id="waste-visual">
+                <img src="img/botella-plastica.png" alt="Residuo" />
+              </div>
+              <div class="item-name" id="waste-name">Botella plástica limpia</div>
+            </div>
+            <div class="conveyor-belt">
+              <div class="roller"></div>
+              <div class="roller"></div>
+              <div class="roller"></div>
+              <div class="roller"></div>
+              <div class="roller"></div>
+              <div class="roller"></div>
+            </div>
+          </div>
+
+          <div class="bins-row">
+            <div class="bin-img-card"
+                 ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'blanco')"
+                 onclick="handleBinClick('blanco')">
+              <img src="img/caneca-blanca.png" alt="Caneca Blanca" />
+              <div class="bin-label">BLANCA (Aprovechables)</div>
+            </div>
+
+            <div class="bin-img-card"
+                 ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'verde')"
+                 onclick="handleBinClick('verde')">
+              <img src="img/caneca-verde.png" alt="Caneca Verde" />
+              <div class="bin-label">VERDE (Orgánicos)</div>
+            </div>
+
+            <div class="bin-img-card"
+                 ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'negro')"
+                 onclick="handleBinClick('negro')">
+              <img src="img/caneca-negra.png" alt="Caneca Negra" />
+              <div class="bin-label">NEGRA (No Aprovechables)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-bar" id="game-tip">
+      💡 TIP: Lava y seca los plásticos, latas y vidrios antes de depositarlos en la caneca Blanca.
+    </div>
+    <footer class="footer">
+      EcoVida — Arrastra el residuo hacia el contenedor correcto o tócalo y selecciona la caneca.
+    </footer>
+  </section>
+
+  <!-- ==================== PÁGINA 3: CONOCE LOS CONTENEDORES ==================== -->
+  <section id="screen-containers" class="screen">
+    <div class="modal-header">
+      <h2>GUÍA RÁPIDA DE CLASIFICACIÓN</h2>
+      <button class="btn-close" onclick="showScreen('screen-landing')" title="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <p class="modal-subtitle">Aprende qué tipo de residuo va en cada contenedor para mantener feliz y limpia a tu comunidad:</p>
+      <div class="three-cols">
+        <div class="info-card">
+          <div class="info-pill-title" style="background:#f8f9fa; color:#1e241d; border:2px solid #cbd5e1;">CONTENEDOR BLANCO</div>
+          <div class="info-visual">
+            <img src="img/caneca-blanca.png" alt="Contenedor Blanco" />
+          </div>
+          <div class="info-desc-box">
+            <strong>Aprovechables:</strong> Plásticos limpios, vidrio, cartón, papel, metales y envases secos.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-pill-title">CONTENEDOR VERDE</div>
+          <div class="info-visual">
+            <img src="img/caneca-verde.png" alt="Contenedor Verde" />
+          </div>
+          <div class="info-desc-box">
+            <strong>Orgánicos aprovechables:</strong> Restos de comida cruda, cáscaras de frutas, verduras y desechos agrícolas.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-pill-title" style="background:#26292e;">CONTENEDOR NEGRO</div>
+          <div class="info-visual">
+            <img src="img/caneca-negra.png" alt="Contenedor Negro" />
+          </div>
+          <div class="info-desc-box">
+            <strong>No aprovechables:</strong> Papel higiénico, servilletas usadas, cartón contaminado con grasa y tapabocas.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-bar">
+      💡 TIP: Si un cartón tiene grasa o humedad, ya no es reciclable; debe ir en el contenedor Negro.
+    </div>
+  </section>
+
+  <!-- ==================== PÁGINA 4: ¿CÓMO JUGAR? ==================== -->
+  <section id="screen-howto" class="screen">
+    <div class="modal-header">
+      <h2>¿CÓMO JUGAR?</h2>
+      <button class="btn-close" onclick="showScreen('screen-landing')" title="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <p class="modal-subtitle">Sigue estos 3 sencillos pasos para convertirte en un experto del reciclaje:</p>
+      <div class="three-cols">
+        <div class="info-card">
+          <div class="info-pill-title">PASO 1: OBSERVA</div>
+          <div class="howto-frame">
+            <img src="img/observa-objeto.png" alt="Observa el objeto que aparece en la cinta" />
+          </div>
+          <div class="info-desc-box">
+            Observa el objeto que aparece en la cinta transportadora de la plaza comunitaria.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-pill-title">PASO 2: CLASIFICA</div>
+          <div class="howto-frame">
+            <img src="img/drag-drop.png" alt="Arrastra y suelta hacia el contenedor" />
+          </div>
+          <div class="info-desc-box">
+            Arrastra y suelta (Drag & Drop) el residuo hacia el contenedor Blanco, Verde o Negro correspondiente.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-pill-title">PASO 3: SUMA PUNTOS</div>
+          <div class="howto-frame">
+            <img src="img/suma-puntos.png" alt="Suma puntos con cada acierto" />
+          </div>
+          <div class="info-desc-box">
+            Suma +50 puntos con cada acierto, recibe el apoyo de tus vecinos y evita perder tus 3 vidas.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-bar">
+      💡 TIP: Tienes 35 segundos para lograr la mayor cantidad de puntos antes de que termine el turno.
+    </div>
+  </section>
+
+  <!-- ==================== PÁGINA 5: FACTOS DE RECICLAJE ==================== -->
+  <section id="screen-facts" class="screen">
+    <div class="modal-header">
+      <h2>FACTOS DEL RECICLAJE EN COLOMBIA</h2>
+      <button class="btn-close" onclick="showScreen('screen-landing')" title="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="fact-banner">
+        En Colombia solo se aprovecha cerca del 17% de las más de 12 millones de toneladas de residuos generadas al año. ¡Tu separación cuenta!
+      </div>
+
+      <div class="three-cols">
+        <div class="info-card">
+          <div class="info-pill-title">Código Unificado</div>
+          <div class="info-visual">
+            <img src="img/tres-canecas.png" alt="Código de colores" />
+          </div>
+          <div class="info-desc-box">
+            La Resolución 2184 unificó en todo el país el uso de bolsas y recipientes Blanco, Verde y Negro.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-pill-title">Héroes de Oficio</div>
+          <div class="info-visual">
+            <img src="img/reciclador.png" alt="Reciclador de oficio" />
+          </div>
+          <div class="info-desc-box">
+            Detrás de cada bolsa blanca bien separada hay recicladores de oficio. Separar en la fuente dignifica su labor.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-pill-title">Tiempo de Degradación</div>
+          <div class="info-visual">
+            <img src="img/botella-degradacion.png" alt="Tiempo de degradación" />
+          </div>
+          <div class="info-desc-box">
+            Una botella plástica tarda hasta 450 años en degradarse. Una familia que separa evita media tonelada de basura al año.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-bar">
+      💡 TIP: Separar correctamente evita que los residuos orgánicos contaminen el papel y cartón reciclable.
+    </div>
+  </section>
+
+  <!-- ==================== PÁGINA 6: FIN DE LA PARTIDA ==================== -->
+  <section id="screen-end" class="screen">
+    <div class="end-wrapper">
+      <div class="end-card">
+        <h2 id="end-title">¡PARTIDA FINALIZADA!</h2>
+        <div class="stars-display" id="end-stars">⭐⭐⭐</div>
+        <div class="final-score-label">Puntaje Final</div>
+        <div class="final-score-value"><span id="final-score">0</span> PTS</div>
+        <p class="end-feedback" id="end-feedback">
+          ¡Excelente trabajo! Has ayudado a mantener limpio tu barrio.
+        </p>
+
+        <div class="end-buttons">
+          <button class="btn-primary" onclick="startGame()">🔄 VOLVER A JUGAR</button>
+          <button class="btn-primary" style="background:#256d1b;" onclick="showScreen('screen-landing')">🏠 IR AL INICIO</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const WASTE_ITEMS = [
+    { name: "Botella plástica limpia y seca", img: "img/botella-plastica.png", type: "blanco", tip: "Los envases plásticos limpios y secos van en la caneca Blanca." },
+    { name: "Botella de vidrio limpia", img: "img/botella-vidrio.png", type: "blanco", tip: "El vidrio limpio se recicla infinitamente en la caneca Blanca." },
+    { name: "Caja de cartón limpia y seca", img: "img/caja-carton.png", type: "blanco", tip: "El cartón limpio y plegado es 100% aprovechable (Blanca)." },
+    { name: "Galón plástico enjuagado", img: "img/galon-leche.png", type: "blanco", tip: "Enjuaga los envases de lácteos antes de llevarlos a la caneca Blanca." },
+
+    { name: "Cáscara de banano", img: "img/banana.png", type: "verde", tip: "Los restos de frutas y verduras van en el contenedor Verde." },
+    { name: "Corazón de manzana", img: "img/manzana.png", type: "verde", tip: "Los residuos orgánicos sirven para compostaje (Verde)." },
+    { name: "Cáscaras de papa", img: "img/cascaras-papa.png", type: "verde", tip: "Los desechos agrícolas crudos van en el contenedor Verde." },
+    { name: "Fruta en descomposición", img: "img/manzana-podrida.png", type: "verde", tip: "La materia orgánica en descomposición sigue siendo compostable (Verde)." },
+
+    { name: "Caja de cartón con grasa", img: "img/caja-carton-sucia.png", type: "negro", tip: "El cartón contaminado con grasa o humedad ya no es reciclable: va en la Negra." },
+    { name: "Lata sucia con restos de fríjoles", img: "img/frasco-aluminio.png", type: "negro", tip: "Los envases con restos de comida sin lavar contaminan el reciclaje: van en la Negra." },
+    { name: "Botella impregnada de aceite", img: "img/botella-plastica.png", type: "negro", tip: "El plástico sucio con aceite o químicos no se aprovecha: va en la Negra." },
+    { name: "Envase con residuos de comida", img: "img/galon-leche.png", type: "negro", tip: "Si un envase tiene restos orgánicos pegados y no está lavado, va al contenedor Negro." }
+  ];
+
+  let score = 0;
+  let bestScore = 0;
+  let lives = 3;
+  let timeLeft = 35;
+  let timerInterval = null;
+  let neighborTimeout = null;
+  let currentItem = null;
+  let itemSelected = false;
+
+  function setNeighborState(state) {
+    const neighborImg = document.getElementById('neighbor-img');
+    if (!neighborImg) return;
+
+    clearTimeout(neighborTimeout);
+
+    if (state === 'feliz') {
+      neighborImg.src = 'img/vecina-feliz.png';
+    } else if (state === 'enojada') {
+      neighborImg.src = 'img/vecina-enojada.png';
+    } else {
+      neighborImg.src = 'img/vecina.png';
+      return;
+    }
+
+    neighborTimeout = setTimeout(() => {
+      neighborImg.src = 'img/vecina.png';
+    }, 1200);
+  }
+
+  function playTone(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'good') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.28);
+      }
+    } catch (e) {}
+  }
+
+  function showScreen(screenId) {
+    clearInterval(timerInterval);
+    clearTimeout(neighborTimeout);
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+
+    const isGame = screenId === 'screen-game';
+    document.getElementById('game-hud').style.display = isGame ? 'flex' : 'none';
+    document.getElementById('landing-score-badge').style.display = isGame ? 'none' : 'flex';
+  }
+
+  function startGame() {
+    score = 0;
+    lives = 3;
+    timeLeft = 35;
+    updateHUD();
+    showScreen('screen-game');
+    setNeighborState('normal');
+
+    const bubble = document.getElementById('neighbor-msg');
+    bubble.className = 'speech-bubble';
+    bubble.textContent = '¡Hola vecino! Clasifica cada residuo en su color correcto.';
+
+    nextWasteItem();
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateHUD();
+      if (timeLeft <= 0) {
+        endGame("¡SE ACABÓ EL TIEMPO!");
+      }
+    }, 1000);
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-score').textContent = score;
+    document.getElementById('hud-timer').textContent = timeLeft;
+    document.getElementById('hud-hearts').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+
+    const timerBox = document.getElementById('timer-box');
+    timerBox.classList.toggle('warning', timeLeft <= 10);
+  }
+
+  function nextWasteItem() {
+    itemSelected = false;
+    const card = document.getElementById('draggable-waste');
+    card.classList.remove('selected');
+
+    const randomIndex = Math.floor(Math.random() * WASTE_ITEMS.length);
+    currentItem = WASTE_ITEMS[randomIndex];
+
+    const visualBox = document.getElementById('waste-visual');
+    visualBox.innerHTML = `<img src="${currentItem.img}" alt="${currentItem.name}" />`;
+
+    document.getElementById('waste-name').textContent = currentItem.name;
+    document.getElementById('game-tip').textContent = '💡 TIP: ' + currentItem.tip;
+  }
+
+  const draggable = document.getElementById('draggable-waste');
+  draggable.addEventListener('dragstart', (e) => {
+    e.dataTransfer.setData('text/plain', currentItem.type);
+  });
+
+  function allowDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-over');
+  }
+
+  function leaveDrop(e) {
+    e.currentTarget.classList.remove('drag-over');
+  }
+
+  function handleDrop(e, binType) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    evaluateChoice(binType);
+  }
+
+  function toggleSelectWaste() {
+    itemSelected = !itemSelected;
+    document.getElementById('draggable-waste').classList.toggle('selected', itemSelected);
+  }
+
+  function handleBinClick(binType) {
+    evaluateChoice(binType);
+  }
+
+  function evaluateChoice(chosenBin) {
+    if (!currentItem) return;
+    const bubble = document.getElementById('neighbor-msg');
+
+    if (chosenBin === currentItem.type) {
+      score += 50;
+      playTone('good');
+      setNeighborState('feliz');
+      bubble.className = 'speech-bubble good';
+      bubble.textContent = '¡Eso es, vecino! +50 PTS 🌟';
+      updateHUD();
+      nextWasteItem();
+    } else {
+      lives--;
+      playTone('bad');
+      setNeighborState('enojada');
+      bubble.className = 'speech-bubble bad';
+      bubble.textContent = `¡Uy vecino! Ese residuo iba en la caneca ${currentItem.type.toUpperCase()}.`;
+      updateHUD();
+
+      if (lives <= 0) {
+        setTimeout(() => endGame("¡TE QUEDASTE SIN VIDAS!"), 550);
+      } else {
+        nextWasteItem();
+      }
+    }
+  }
+
+  function endGame(titleText) {
+    clearInterval(timerInterval);
+    clearTimeout(neighborTimeout);
+    if (score > bestScore) {
+      bestScore = score;
+      document.getElementById('total-best-score').textContent = bestScore;
+    }
+
+    document.getElementById('end-title').textContent = titleText;
+    document.getElementById('final-score').textContent = score;
+
+    let stars = '⭐';
+    let feedback = 'Sigue practicando con la guía de contenedores para mejorar tu puntaje.';
+    if (score >= 300) {
+      stars = '⭐⭐⭐';
+      feedback = '¡Héroe ambiental! Tu comunidad está orgullosa de tu separación ejemplar.';
+    } else if (score >= 150) {
+      stars = '⭐⭐';
+      feedback = '¡Buen trabajo! Ya dominas la mayoría de residuos del punto ecológico.';
+    }
+
+    document.getElementById('end-stars').textContent = stars;
+    document.getElementById('end-feedback').textContent = feedback;
+
+    showScreen('screen-end');
+  }
+</script>
+</body>
+</html>
